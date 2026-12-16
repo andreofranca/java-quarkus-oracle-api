@@ -61,3 +61,21 @@ POST /pedidos/{id}/baixar
 - **Idempotência** no POST de baixa: retry não duplica efeito (ver `oracle-plsql-toolkit`, script 05).
 - **Transação no Service**, não no Resource nem no Repository.
 - PL/SQL crítico e testado **não é reescrito por esporte**: a API chama a procedure quando ela já é a regra oficial, e migra por partes.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    C[Cliente HTTP] --> R[Resource<br/>contrato REST]
+    R --> S[Service<br/>regra e transação]
+    S --> P[Repository<br/>SQL parametrizado]
+    P --> O[(Oracle Database)]
+    S -.->|regra oficial existente| PK[Package PL/SQL]
+    PK --> O
+```
+
+## O que este projeto demonstra
+
+- API REST em Quarkus com camadas claras (Resource, Service, Repository)
+- Transação no lugar certo e SQL parametrizado contra Oracle
+- Modernização respeitando a regra PL/SQL que já funciona
